@@ -30,7 +30,7 @@ import '../api_response.dart';
 /// )
 /// ```
 final class DioAdapter implements ApiAdapter {
-  /// Creates an adapter that executes [call] when [execute] is invoked.
+  /// Creates an adapter that executes `call` when [execute] is invoked.
   ///
   /// - [messageExtractor]: overrides how the error message is extracted from a
   ///   non-2xx response body. Falls back to built-in extraction logic when omitted

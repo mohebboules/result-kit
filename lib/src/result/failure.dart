@@ -2,9 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'failure.freezed.dart';
 
-/// A typed failure returned inside [Result.err].
+/// A typed failure returned inside `Result.err`.
 ///
-/// Use `.when(...)` or [FailureX.message] to handle each variant.
+/// Use `.when(...)` or `FailureX.message` to handle each variant.
 @freezed
 sealed class Failure with _$Failure {
   /// The device has no network connectivity, or the request timed out.
