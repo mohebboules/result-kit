@@ -13,12 +13,16 @@ import '../api_response.dart';
 /// DioAdapter(() => dio.get('/users'))
 /// ```
 ///
-/// Customise error handling via [messageExtractor] and [failureMapper]:
+/// Customise error handling via [messageExtractor], [codeExtractor] and [failureMapper]:
 ///
 /// ```dart
 /// DioAdapter(
 ///   () => dio.get('/users'),
 ///   messageExtractor: (data) => data is Map ? data['errorMessage'] as String? : null,
+///   codeExtractor: (data) => switch (data) {
+///     {'errorCode': final String code} => code,
+///     _ => null,
+///   },
 ///   failureMapper: (e) {
 ///     if (e.response?.statusCode == 403) return const Failure.auth('Forbidden');
 ///     return Failure.server(e.message ?? 'Server error');
@@ -29,12 +33,17 @@ final class DioAdapter implements ApiAdapter {
   /// Creates an adapter that executes [call] when [execute] is invoked.
   ///
   /// - [messageExtractor]: overrides how the error message is extracted from a
-  ///   non-2xx response body. Falls back to built-in extraction logic when `null`.
+  ///   non-2xx response body. Falls back to built-in extraction logic when omitted
+  ///   or when it returns `null`.
+  /// - [codeExtractor]: reads the server's error code from a non-2xx response body
+  ///   into [ServerFailure.code]. The code stays `null` when omitted.
   /// - [failureMapper]: overrides the entire [DioException] → [Failure] mapping.
-  ///   Falls back to built-in mapping when `null`.
+  ///   Falls back to built-in mapping when `null`. The extractors are not called
+  ///   when it is set.
   const DioAdapter(
     this._call, {
     this.messageExtractor,
+    this.codeExtractor,
     this.failureMapper,
   });
 
@@ -42,6 +51,9 @@ final class DioAdapter implements ApiAdapter {
 
   /// Overrides how the error message is extracted from a response body.
   final String? Function(dynamic data)? messageExtractor;
+
+  /// Reads the server's error code from a response body into [ServerFailure.code].
+  final String? Function(dynamic data)? codeExtractor;
 
   /// Overrides the entire [DioException] → [Failure] mapping.
   final Failure Function(DioException exception)? failureMapper;
@@ -63,12 +75,12 @@ final class DioAdapter implements ApiAdapter {
       return const Failure.network('Network error, please try again later.');
     }
     final status = e.response?.statusCode;
-    final extractFn = messageExtractor ?? _extractMessage;
-    final msg = extractFn(e.response?.data);
+    final data = e.response?.data;
+    final msg = messageExtractor?.call(data) ?? _extractMessage(data);
     if (status == 401) {
       return Failure.auth(msg ?? 'Unauthorized');
     }
-    return Failure.server(msg ?? e.message ?? 'Server error');
+    return Failure.server(msg ?? e.message ?? 'Server error', code: codeExtractor?.call(data));
   }
 
   bool _isNetworkError(DioException e) =>

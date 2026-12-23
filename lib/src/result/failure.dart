@@ -14,7 +14,9 @@ sealed class Failure with _$Failure {
   const factory Failure.auth(String message) = AuthFailure;
 
   /// The server returned a non-2xx, non-401 status.
-  const factory Failure.server(String message) = ServerFailure;
+  ///
+  /// [code] is the server's machine-readable error code, when one was read from the response.
+  const factory Failure.server(String message, {String? code}) = ServerFailure;
 
   /// An unexpected exception that does not fit any other category.
   const factory Failure.unknown(String message) = UnknownFailure;
