@@ -4,5 +4,5 @@ import '../result/failure.dart';
 extension FailureX on Failure {
   /// The human-readable error message for this failure.
   String get message =>
-      when(network: (m) => m, auth: (m) => m, server: (m) => m, unknown: (m) => m, validation: (m) => m);
+      when(network: (m) => m, auth: (m) => m, server: (m, _) => m, unknown: (m) => m, validation: (m) => m);
 }

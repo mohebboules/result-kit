@@ -2,9 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'failure.freezed.dart';
 
-/// A typed failure returned inside [Result.err].
+/// A typed failure returned inside `Result.err`.
 ///
-/// Use `.when(...)` or [FailureX.message] to handle each variant.
+/// Use `.when(...)` or `FailureX.message` to handle each variant.
 @freezed
 sealed class Failure with _$Failure {
   /// The device has no network connectivity, or the request timed out.
@@ -14,7 +14,9 @@ sealed class Failure with _$Failure {
   const factory Failure.auth(String message) = AuthFailure;
 
   /// The server returned a non-2xx, non-401 status.
-  const factory Failure.server(String message) = ServerFailure;
+  ///
+  /// [code] is the server's machine-readable error code, when one was read from the response.
+  const factory Failure.server(String message, {String? code}) = ServerFailure;
 
   /// An unexpected exception that does not fit any other category.
   const factory Failure.unknown(String message) = UnknownFailure;
