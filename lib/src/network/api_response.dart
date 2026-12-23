@@ -1,4 +1,4 @@
-/// A normalised HTTP response returned by an [ApiAdapter].
+/// A normalised HTTP response returned by an `ApiAdapter`.
 final class ApiResponse {
   /// Creates a response with the given [statusCode] and [data].
   const ApiResponse({required this.statusCode, required this.data});

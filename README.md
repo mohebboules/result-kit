@@ -22,7 +22,7 @@ Typed results, async state machines, and a network guard layer for clean-archite
 
 ```yaml
 dependencies:
-  result_kit: ^0.1.0
+  result_kit: ^0.3.0
 ```
 
 ---
@@ -353,7 +353,8 @@ class GetCachedTokenUseCase implements SyncUseCaseNoParams<String?> {
 
 ### Custom error message extraction (DioAdapter)
 
-Override how the error message is extracted from a non-2xx response body:
+Override how the error message is extracted from a non-2xx response body. Return `null` to fall back
+to the built-in extraction:
 
 ```dart
 DioAdapter(
@@ -364,6 +365,38 @@ DioAdapter(
   },
 )
 ```
+
+### Server error codes (DioAdapter)
+
+When the backend sends a machine-readable error code, read it with `codeExtractor` and match on
+`ServerFailure.code`:
+
+```dart
+final result = await ApiGuard.run(
+  adapter: DioAdapter(
+    () => dio.post('/bookings/$id/cancel'),
+    codeExtractor: (data) => switch (data) {
+      {'errorCode': final String code} => code,
+      _ => null,
+    },
+  ),
+  parser: (res) => Booking.fromJson(res.data as Map<String, dynamic>),
+);
+
+switch (result) {
+  case Ok(:final value):
+    showBooking(value);
+  case Err(failure: ServerFailure(code: 'payment_in_progress')):
+    showRetryLater();
+  case Err(:final failure):
+    showError(failure.message);
+}
+```
+
+`code` is `null` when no `codeExtractor` is given. A 401 is still a `Failure.auth`, which carries no code.
+
+The extractors run when Dio throws, which it does for non-2xx responses by default. If your
+`validateStatus` lets those through, map them with `onNonSuccess` and pass `code` there.
 
 ### Custom DioException mapping
 

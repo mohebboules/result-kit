@@ -198,7 +198,7 @@ extension FailurePatterns on Failure {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function(String message)? network,
     TResult Function(String message)? auth,
-    TResult Function(String message)? server,
+    TResult Function(String message, String? code)? server,
     TResult Function(String message)? unknown,
     TResult Function(String message)? validation,
     required TResult orElse(),
@@ -210,7 +210,7 @@ extension FailurePatterns on Failure {
       case AuthFailure() when auth != null:
         return auth(_that.message);
       case ServerFailure() when server != null:
-        return server(_that.message);
+        return server(_that.message, _that.code);
       case UnknownFailure() when unknown != null:
         return unknown(_that.message);
       case ValidationFailure() when validation != null:
@@ -237,7 +237,7 @@ extension FailurePatterns on Failure {
   TResult when<TResult extends Object?>({
     required TResult Function(String message) network,
     required TResult Function(String message) auth,
-    required TResult Function(String message) server,
+    required TResult Function(String message, String? code) server,
     required TResult Function(String message) unknown,
     required TResult Function(String message) validation,
   }) {
@@ -248,7 +248,7 @@ extension FailurePatterns on Failure {
       case AuthFailure():
         return auth(_that.message);
       case ServerFailure():
-        return server(_that.message);
+        return server(_that.message, _that.code);
       case UnknownFailure():
         return unknown(_that.message);
       case ValidationFailure():
@@ -272,7 +272,7 @@ extension FailurePatterns on Failure {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function(String message)? network,
     TResult? Function(String message)? auth,
-    TResult? Function(String message)? server,
+    TResult? Function(String message, String? code)? server,
     TResult? Function(String message)? unknown,
     TResult? Function(String message)? validation,
   }) {
@@ -283,7 +283,7 @@ extension FailurePatterns on Failure {
       case AuthFailure() when auth != null:
         return auth(_that.message);
       case ServerFailure() when server != null:
-        return server(_that.message);
+        return server(_that.message, _that.code);
       case UnknownFailure() when unknown != null:
         return unknown(_that.message);
       case ValidationFailure() when validation != null:
@@ -425,10 +425,11 @@ class _$AuthFailureCopyWithImpl<$Res> implements $AuthFailureCopyWith<$Res> {
 /// @nodoc
 
 class ServerFailure implements Failure {
-  const ServerFailure(this.message);
+  const ServerFailure(this.message, {this.code});
 
   @override
   final String message;
+  final String? code;
 
   /// Create a copy of Failure
   /// with the given fields replaced by the non-null parameter values.
@@ -442,15 +443,16 @@ class ServerFailure implements Failure {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ServerFailure &&
-            (identical(other.message, message) || other.message == message));
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.code, code) || other.code == code));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, message);
+  int get hashCode => Object.hash(runtimeType, message, code);
 
   @override
   String toString() {
-    return 'Failure.server(message: $message)';
+    return 'Failure.server(message: $message, code: $code)';
   }
 }
 
@@ -459,7 +461,7 @@ abstract mixin class $ServerFailureCopyWith<$Res> implements $FailureCopyWith<$R
   factory $ServerFailureCopyWith(ServerFailure value, $Res Function(ServerFailure) _then) = _$ServerFailureCopyWithImpl;
   @override
   @useResult
-  $Res call({String message});
+  $Res call({String message, String? code});
 }
 
 /// @nodoc
@@ -475,12 +477,17 @@ class _$ServerFailureCopyWithImpl<$Res> implements $ServerFailureCopyWith<$Res> 
   @pragma('vm:prefer-inline')
   $Res call({
     Object? message = null,
+    Object? code = freezed,
   }) {
     return _then(ServerFailure(
       null == message
           ? _self.message
           : message // ignore: cast_nullable_to_non_nullable
               as String,
+      code: freezed == code
+          ? _self.code
+          : code // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
